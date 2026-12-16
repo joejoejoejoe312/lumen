@@ -3,15 +3,13 @@ import ReactGA from 'react-ga4';
 import Search from './pages/Search';
 import lazyLoad from './lazyWrapper';
 import NotFound from './pages/NotFound';
-import { useEffect, useMemo, memo, useState } from 'react';
+import { useEffect, useMemo, memo } from 'react';
 import { useLocation } from 'react-router-dom';
-import Popunder from './components/Popunder';
 import { OptionsProvider, useOptions } from './utils/optionsContext';
 import { initPreload } from './utils/preload';
 import { designConfig as bgDesign } from './utils/config';
 import useReg from './utils/hooks/loader/useReg';
-import usePopunderStore from './utils/hooks/popunder/usePopunderStore';
-import { validateAdKey } from './utils/hooks/popunder/validateAdKey';
+import theme from './styles/theming.module.css';
 import './index.css';
 import 'nprogress/nprogress.css';
 
@@ -40,45 +38,42 @@ function useTracking() {
 }
 
 const ThemedApp = memo(() => {
-  const { options, updateOption } = useOptions();
-  const popunderEnabled = POPUNDER_ENABLED === 'true';
-  const adKeyPassed = usePopunderStore((state) => state.adKeyPassed);
-  const setAdKeyPassed = usePopunderStore((state) => state.setAdKeyPassed);
+  const { options } = useOptions();
   useReg();
   useTracking();
 
   useEffect(() => {
-    let cancaled = false;
-
-    const run = async () => {
-      const jocc =
-        typeof options.adKeyInput === 'string' && options.adKeyInput.trim()
-          ? options.adKeyInput.trim()
-          : typeof options.adKey === 'string' && options.adKey.trim()
-            ? options.adKey.trim()
-            : '';
-
-      if (!jocc) {
-        if (!cancaled) setAdKeyPassed(false);
-        return;
-      }
-
-      const valid = await validateAdKey(jocc);
-      if (cancaled) return;
-
-      setAdKeyPassed(valid);
-
-      if (valid && (options.adKey !== jocc || options.adKeyInput !== jocc)) {
-        updateOption({ adKey: jocc, adKeyInput: jocc });
-      }
+    const root = document.documentElement;
+    const body = document.body;
+    const properties = {
+      '--lumen-ink': options.siteTextColor || '#f4f4f5',
+      '--lumen-accent': options.navItemActive || '#c1d4f1',
+      '--lumen-surface': options.settingsDropdownColor || '#151519',
     };
+    const previousProperties = Object.fromEntries(
+      Object.keys(properties).map((property) => [property, root.style.getPropertyValue(property)]),
+    );
+    const previousColor = body.style.color;
+    const previousColorScheme = root.style.colorScheme;
 
-    run();
+    Object.entries(properties).forEach(([property, value]) => root.style.setProperty(property, value));
+    body.style.color = options.siteTextColor || '#f4f4f5';
+    root.style.colorScheme = options.type === 'light' ? 'light' : 'dark';
 
     return () => {
-      cancaled = true;
+      Object.entries(previousProperties).forEach(([property, value]) => {
+        if (value) root.style.setProperty(property, value);
+        else root.style.removeProperty(property);
+      });
+      body.style.color = previousColor;
+      root.style.colorScheme = previousColorScheme;
     };
-  }, [options.adKey, options.adKeyInput, setAdKeyPassed, updateOption]);
+  }, [
+    options.siteTextColor,
+    options.navItemActive,
+    options.settingsDropdownColor,
+    options.type,
+  ]);
 
   const pages = useMemo(
     () => [
@@ -95,29 +90,46 @@ const ThemedApp = memo(() => {
     [],
   );
 
-  const backgroundStyle = useMemo(() => {
+  const shellStyle = useMemo(() => {
+    const bgDesignOption =
+      bgDesign.find(({ value }) => value.bgDesign === options.bgDesign) || bgDesign[0];
     const bgDesignConfig =
-      options.bgDesign === 'None'
+      `${options.bgDesign || ''}`.toLowerCase() === 'none'
         ? 'none'
-        : (
-            bgDesign.find((d) => d.value.bgDesign === options.bgDesign) || bgDesign[0]
-          ).value.getCSS?.(options.bgDesignColor || '102, 105, 109') || 'none';
+        : bgDesignOption.value.getCSS?.(options.bgDesignColor || '102, 105, 109') || 'none';
+    const isDiagonalStripes = options.bgDesign === 'diagonalStripes';
+    const bgPatternSize = isDiagonalStripes ? '14.142px' : '24px';
 
-    return `
-      body {
-        color: ${options.siteTextColor || '#a0b0c8'};
-        background-image: ${bgDesignConfig};
-        background-color: ${options.bgColor || '#111827'};
-      }
-    `;
-  }, [options.siteTextColor, options.bgDesign, options.bgDesignColor, options.bgColor]);
+    return {
+      '--lumen-bg': options.bgColor || '#0b0b0e',
+      '--lumen-ink': options.siteTextColor || '#f4f4f5',
+      '--lumen-accent': options.navItemActive || '#b5ebcd',
+      '--lumen-surface': options.settingsDropdownColor || '#151519',
+      '--lumen-panel': options.settingsContainerColor || '#0f1411',
+      '--lumen-selected': options.settingsPanelItemBackgroundColor || '#1a2a22',
+      '--lumen-switch-off': options.switchColor || '#ffffff1a',
+      '--lumen-switch-on': options.switchEnabledColor || '#427f5f',
+      '--lumen-pagination-text': options.paginationTextColor || '#a0aca4',
+      '--lumen-pagination-border': options.paginationBorderColor || '#ffffff1c',
+      '--lumen-pagination-bg': options.paginationBgColor || '#111613',
+      '--lumen-pagination-selected': options.paginationSelectedColor || '#b5ebcd',
+      '--lumen-bg-pattern': bgDesignConfig,
+      '--lumen-bg-pattern-size': bgPatternSize,
+      '--lumen-bg-drift-x': isDiagonalStripes ? '7.071px' : bgPatternSize,
+      '--lumen-bg-drift-y': isDiagonalStripes ? '-7.071px' : bgPatternSize,
+      '--lumen-bg-pattern-animation':
+        bgDesignConfig === 'none' ? 'none' : 'lumen-home-pattern-drift 6s linear infinite',
+      '--lumen-color-scheme': options.type === 'light' ? 'light' : 'dark',
+    };
+  }, [options]);
 
   return (
-    <>
+    <div
+      className={`lumen-app-shell ${theme[`theme-${options.theme || 'dark'}`]}`}
+      style={shellStyle}
+    >
       <Routing pages={pages} />
-      {popunderEnabled && !adKeyPassed ? <Popunder /> : null}
-      <style>{backgroundStyle}</style>
-    </>
+    </div>
   );
 });
 

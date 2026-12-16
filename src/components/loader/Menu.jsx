@@ -134,6 +134,7 @@ export default function Menu() {
   const cnt = clsx(
     'absolute right-2 w-56 rounded-lg shadow-lg overflow-hidden text-sm z-50',
     'border transition-all duration-200 origin-top-right',
+    'lumen-proxy-menu',
     showTabs ? 'mt-21' : 'mt-11',
     showMenu
       ? 'scale-100 opacity-100 pointer-events-auto'

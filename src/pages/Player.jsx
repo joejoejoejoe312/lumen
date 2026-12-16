@@ -15,13 +15,13 @@ const Player = () => {
   }
 
   return (
-    <>
+    <div className="lumen-page-frame flex h-screen overflow-hidden">
       <Nav />
-      <div className="w-[80%] mx-auto flex flex-col gap-4 mt-4 mb-8">
+      <main className="lumen-player-page lumen-page-content flex flex-col gap-3 overflow-hidden">
         <Breadcrumb theme={options.theme} name={app.appName} />
         <Loader theme={options.theme} app={app} />
-      </div>
-    </>
+      </main>
+    </div>
   );
 };
 

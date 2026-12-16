@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cloud-lightning-icon lucide-cloud-lightning"><path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"/><path d="m13 12-3 5h4l-3 5"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <g fill="#f2f9ff">
+    <path d="M12 2.5a7.25 7.25 0 0 0-4.66 12.8c1.28 1.09 2.14 2.42 2.36 4.2h4.6c.22-1.78 1.08-3.11 2.36-4.2A7.25 7.25 0 0 0 12 2.5Z"/>
+    <rect x="9" y="19.3" width="6" height="1.5" rx=".75"/>
+    <path d="M10 21.3h4v.4a1.6 1.6 0 0 1-1.6 1.6h-.8a1.6 1.6 0 0 1-1.6-1.6z"/>
+  </g>
+</svg>

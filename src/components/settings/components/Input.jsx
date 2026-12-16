@@ -19,7 +19,7 @@ const TextInput = ({ defValue, onChange, placeholder = 'Enter text', maxW = 40, 
 
   return (
     <div
-      className={clsx('relative w-full', 'rounded-xl border')}
+      className={clsx('lumen-control-surface relative w-full', 'rounded-xl border')}
       style={{
         backgroundColor: statusStyles?.backgroundColor || options.settingsDropdownColor || '#1a2a42',
         maxWidth: `${maxW}rem`,

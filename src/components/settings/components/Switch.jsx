@@ -13,7 +13,7 @@ export default function SwitchComponent({ action, value }) {
     <Switch
       checked={enabled}
       onChange={switchChange}
-      className="group relative flex h-7 w-14 cursor-pointer rounded-full p-1 ease-in-out focus:outline-none"
+      className="lumen-switch group relative flex h-7 w-14 cursor-pointer rounded-full p-1 ease-in-out focus:outline-none"
       style={{
         backgroundColor: enabled
           ? options.switchEnabledColor || '#4c6c91'

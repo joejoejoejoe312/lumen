@@ -14,20 +14,22 @@ const NavItem = ({ items }) => {
     <>
       {items.map((item) => {
         const Icon = item.type;
+        const isActive =
+          loc.pathname === item.route ||
+          (item.route !== '/' && loc.pathname.startsWith(`${item.route}/`));
 
         return (
-          <span
+          <button
+            type="button"
             key={item.id}
-            className={clsx(
-              'flex gap-1 items-center h-full cursor-pointer',
-              loc.pathname !== item.route && 'hover:opacity-80 duration-100',
-            )}
+            className={clsx('lumen-nav-item', isActive && 'is-active')}
             style={{
-              ...(loc.pathname == item.route
-                ? { color: active, boxShadow: `inset 0 -2px 0 0 ${active}` }
-                : null),
-              fontSize: `${16 * scale}px`,
+              '--nav-scale': scale,
+              '--active-nav-color': active,
             }}
+            aria-current={isActive ? 'page' : undefined}
+            aria-label={item.name}
+            title={item.name}
             onClick={item.onClick}
             onMouseEnter={() => preload(item.route)}
             onFocus={() => preload(item.route)}
@@ -38,8 +40,8 @@ const NavItem = ({ items }) => {
                 size={Math.round(item.size * scale)}
               />
             )}
-            <span>{item.name}</span>
-          </span>
+            <span className="lumen-nav-label">{item.name}</span>
+          </button>
         );
       })}
     </>

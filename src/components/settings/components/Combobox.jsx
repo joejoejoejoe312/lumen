@@ -7,7 +7,6 @@ import {
   ComboboxOptions,
 } from '@headlessui/react';
 import { ChevronDown, Check } from 'lucide-react';
-import { useState } from 'react';
 import { useOptions } from '/src/utils/optionsContext';
 
 const ComboBox = ({
@@ -18,15 +17,9 @@ const ComboBox = ({
   placeholder = 'Choose an option',
 }) => {
   const { options } = useOptions();
-  const [query, setQuery] = useState('');
 
   const getOptionId = (val) =>
     val && typeof val === 'object' ? val.themeName || val.id || JSON.stringify(val) : val;
-
-  const filteredOptions =
-    query === ''
-      ? config
-      : config.filter(({ option }) => option.toLowerCase().includes(query.toLowerCase()));
 
   const scroll = clsx(
     'scrollbar scrollbar-track-transparent scrollbar-thin',
@@ -42,7 +35,7 @@ const ComboBox = ({
       by={(a, b) => getOptionId(a) === getOptionId(b)}
     >
       <div
-        className={clsx('relative w-full', 'rounded-xl border')}
+        className={clsx('lumen-control-surface relative w-full', 'rounded-xl border')}
         style={{
           backgroundColor: options.settingsDropdownColor || '#162337',
           maxWidth: `${maxW}rem`,
@@ -55,11 +48,11 @@ const ComboBox = ({
               const found = config.find((c) => getOptionId(c.value) === getOptionId(value));
               return found ? `${found.option} (selected)` : '';
             }}
-            onChange={(e) => setQuery(e.target.value)}
+            readOnly
             placeholder={placeholder}
             className={clsx(
               'flex-1 min-w-0',
-              'text-[0.88rem] truncate',
+              'text-[0.88rem] truncate cursor-pointer caret-transparent',
               'bg-transparent outline-none',
             )}
             spellCheck={false}
@@ -76,23 +69,30 @@ const ComboBox = ({
           </ComboboxButton>
         </div>
 
-        {filteredOptions.length !== 0 && (
+        {config.length !== 0 && (
           <ComboboxOptions
+            anchor={{ to: 'bottom start', gap: 4, padding: 8 }}
             className={clsx(
-              'absolute left-0 top-full z-10 mt-1',
+              'lumen-settings-options z-[100]',
               'flex flex-col gap-1',
-              'w-full max-h-60 overflow-auto',
-              'rounded-[0.8rem] border bg-inherit p-[0.4rem] shadow-lg',
+              'w-[var(--input-width)] max-h-60 overflow-auto',
+              'rounded-[0.8rem] border p-[0.4rem] shadow-lg',
               scroll,
             )}
+            style={{
+              backgroundColor: options.settingsDropdownColor || '#162337',
+              borderColor: options.settingsContainerColor || '#18283e',
+              color: options.siteTextColor || '#f4f4f5',
+            }}
           >
-            {filteredOptions.map((cfg) => (
+            {config.map((cfg) => (
               <ComboboxOption
                 value={cfg.value}
                 key={getOptionId(cfg.value)}
                 className={clsx(
                   'flex items-center',
-                  'cursor-pointer hover:bg-[#ffffff15]',
+                  'cursor-pointer',
+                  options.type === 'light' ? 'hover:bg-[#0000000d]' : 'hover:bg-[#ffffff15]',
                   'px-2 py-2 rounded-md',
                 )}
               >

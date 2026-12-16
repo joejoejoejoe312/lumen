@@ -32,11 +32,11 @@ export default function Loader({ config = {} }) {
   }, []);
 
   return (
-    <div className="flex flex-col w-full h-screen">
+    <div className="lumen-proxy-shell flex flex-col w-full h-screen">
       {ui && (
         <>
-          <div 
-            className="flex flex-col w-full" 
+          <div
+            className="lumen-proxy-toolbar flex flex-col w-full"
             style={barStyle}
             onClick={() => loaderStore.getState().showMenu && loaderStore.getState().toggleMenu()}
           >
@@ -46,8 +46,8 @@ export default function Loader({ config = {} }) {
           <Menu />
         </>
       )}
-      <div 
-        className="flex-1 w-full"
+      <div
+        className="min-h-0 flex-1 w-full"
         onClick={() => loaderStore.getState().showMenu && loaderStore.getState().toggleMenu()}
       >
         <Viewer conf={{ zoom: zoom, alerts: alerts }} />

@@ -99,24 +99,25 @@ const Omnibox = () => {
   }, [activeTab]);
 
   return (
-    <div className={clsx("h-10 flex items-center overflow-hidden gap-1 px-2", showUI ? '' : 'hidden')}>
-      <Action
-        Icon={ArrowLeft}
-        size="17"
-        action={() =>
-          activeTab &&
-          goBack(activeTab.id, () => {
-            setInput('');
-          })
-        }
-      />
-      {/** ^^ callback used if going back to a new tab only */}
-      <Action Icon={ArrowRight} size="17" action={() => activeTab && goForward(activeTab.id)} />
-      <Action Icon={RotateCw} size="16" action={() => activeTab && refreshTab(activeTab.id)} />
+    <div className={clsx("lumen-omnibox h-10 flex items-center overflow-hidden gap-1 px-2", showUI ? '' : 'hidden')}>
+      <div className="lumen-omnibox-navigation">
+        <Action
+          Icon={ArrowLeft}
+          size="17"
+          action={() =>
+            activeTab &&
+            goBack(activeTab.id, () => {
+              setInput('');
+            })
+          }
+        />
+        <Action Icon={ArrowRight} size="17" action={() => activeTab && goForward(activeTab.id)} />
+        <Action Icon={RotateCw} size="16" action={() => activeTab && refreshTab(activeTab.id)} />
+      </div>
       <div
         className={clsx(
           ' h-[calc(100%-8px)] w-full',
-          'rounded-lg border-1 flex items-center px-2 ml-1 mr-1',
+          'lumen-omnibox-input rounded-lg border-1 flex items-center px-2 ml-1 mr-1',
         )}
         style={{
           backgroundColor: options.omninputColor || '#06080d8f',
@@ -143,17 +144,19 @@ const Omnibox = () => {
           }}
         ></input>
       </div>
-      <Action
-        Icon={SquareArrowOutUpRight}
-        size="15"
-        action={() => openEmbed(activeTab?.url)}
-        disabled={activeTab?.url == 'tabs://new'}
-      />
-      <Action Icon={Folders} size="17" action={toggleTabs} />
-      <Action Icon={Menu} size="17" action={(e) => {
-        e?.stopPropagation();
-        toggleMenu();
-      }} />
+      <div className="lumen-omnibox-actions">
+        <Action
+          Icon={SquareArrowOutUpRight}
+          size="15"
+          action={() => openEmbed(activeTab?.url)}
+          disabled={activeTab?.url == 'tabs://new'}
+        />
+        <Action Icon={Folders} size="17" action={toggleTabs} />
+        <Action Icon={Menu} size="17" action={(e) => {
+          e?.stopPropagation();
+          toggleMenu();
+        }} />
+      </div>
     </div>
   );
 };

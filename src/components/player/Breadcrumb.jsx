@@ -9,9 +9,9 @@ const Breadcrumb = ({ theme, name }) => {
   return (
     <div
       className={clsx(
-        'flex h-2 w-fit max-w-72 px-3 p-4 items-center rounded-xl',
+        'lumen-player-breadcrumb flex h-9 w-fit max-w-full px-3 items-center gap-1.5 rounded-md',
         theming.appItemColor,
-        theming[`theme-${theme || 'default'}`],
+        theming[`theme-${theme || 'dark'}`],
       )}
     >
       <Gamepad2 size="16" /> &nbsp;

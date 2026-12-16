@@ -129,20 +129,6 @@ export default defineConfig(({ command }) => {
         },
       },
       {
-        name: 'redirect',
-        apply: 'serve',
-        configureServer(server) {
-          server.middlewares.use((req, res, next) => {
-            if (req.url === '/ds') {
-              res.writeHead(302, { Location: 'https://discord.gg/ZBef7HnAeg' });
-              res.end();
-            } else {
-              next();
-            }
-          });
-        },
-      },
-      {
         name: 'remote-apps-json',
         apply: 'build',
         async load(id) {
@@ -214,8 +200,6 @@ export default defineConfig(({ command }) => {
     },
     define: {
       __ENVIRONMENT__: JSON.stringify(environment),
-      POPUNDER_ENABLED: JSON.stringify(process.env.POPUNDER_ENABLED),
-      POPUNDER_URL: JSON.stringify(process.env.POPUNDER_URL),
     },
   };
 });

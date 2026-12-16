@@ -1,6 +1,6 @@
 import Nav from '../layouts/Nav';
-import { useState, useMemo, useRef, useEffect, useCallback, memo } from 'react';
-import { Search, ChevronDown, LayoutGrid } from 'lucide-react';
+import { useState, useMemo, useEffect, useCallback, memo } from 'react';
+import { Search, ChevronDown, LayoutGrid, ArrowUpRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useOptions } from '/src/utils/optionsContext';
 import Pagination from '../components/Pagination';
@@ -16,19 +16,22 @@ const SORT_OPTIONS = [
 
 const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemStyles }) => {
   const [loaded, setLoaded] = useState(false);
-  
+
   return (
-    <div
-      key={app.appName}
+    <button
+      type="button"
       className={clsx(
         itemStyles.app,
+        'lumen-app-card',
+        'lumen-app-entry',
         itemTheme.appItemColor,
         itemTheme[`theme-${itemTheme.current || 'default'}`],
-        app.disabled ? 'disabled cursor-not-allowed' : 'cursor-pointer',
       )}
-      onClick={!app.disabled ? () => onClick(app) : undefined}
+      disabled={app.disabled}
+      onClick={() => onClick(app)}
+      aria-label={`Open ${app.appName}`}
     >
-      <div className="w-20 h-20 rounded-[12px] mb-4 overflow-hidden relative">
+      <span className="lumen-app-icon relative">
         {!loaded && !fallbackMap[app.appName] && (
           <div className="absolute inset-0 bg-gray-700 animate-pulse" />
         )}
@@ -37,6 +40,7 @@ const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemSt
         ) : (
           <img
             src={app.icon}
+            alt=""
             draggable="false"
             loading="lazy"
             className="w-full h-full object-cover"
@@ -44,10 +48,13 @@ const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemSt
             onError={() => onImgError(app.appName)}
           />
         )}
-      </div>
-      <p className="text-m font-semibold">{app.appName.split('').join('\u200B')}</p>
-      <p className="text-sm mt-2">{(app.desc || '').split('').join('\u200B')}</p>
-    </div>
+      </span>
+      <span className="lumen-app-entry-copy">
+        <span className="lumen-app-entry-name">{app.appName}</span>
+        <span className="lumen-app-entry-description">{app.desc || 'Open in Lumen'}</span>
+      </span>
+      <ArrowUpRight className="lumen-app-entry-arrow" size={17} aria-hidden="true" />
+    </button>
   );
 });
 
@@ -67,17 +74,9 @@ const Apps = memo(() => {
   const [q, setQ] = useState('');
   const [sort, setSort] = useState('categorical');
   const [page, setPage] = useState(1);
-  const [showSort, setShowSort] = useState(false);
-  const sortRef = useRef(null);
   const [fallback, setFallback] = useState({});
 
   const perPage = options.itemsPerPage || 20;
-
-  useEffect(() => {
-    const close = (e) => !sortRef.current?.contains(e.target) && setShowSort(false);
-    window.addEventListener('pointerdown', close);
-    return () => window.removeEventListener('pointerdown', close);
-  }, []);
 
   const indexedApps = useMemo(() => appsList.map((a, i) => ({ ...a, __i: i })), [appsList]);
 
@@ -135,20 +134,24 @@ const Apps = memo(() => {
   );
 
   const searchBarCls = useMemo(
-    () => clsx(theme.appsSearchColor, theme[`theme-${options.theme || 'default'}`]),
+    () => clsx(theme.appsSearchColor, theme[`theme-${options.theme || 'dark'}`]),
     [options.theme],
   );
 
   const placeholder = useMemo(() => `Search ${appsList.length} apps`, [appsList.length]);
 
   return (
-    <div className={`${styles.appContainer} w-full mx-auto`}>
-      <div className="w-full px-4 py-4 flex justify-center mt-3">
+    <div className={`${styles.appContainer} lumen-library-page lumen-apps-page mx-auto`}>
+      <header className="lumen-library-heading">
+        <div className="lumen-library-title">
+          <h1>Apps</h1>
+          <p>{appsList.length} apps</p>
+        </div>
+      </header>
+
+      <div className="lumen-apps-toolbar">
         <div
-          className={clsx(
-            'relative flex items-center gap-2.5 rounded-[10px] px-3 w-[600px] h-11',
-            searchBarCls,
-          )}
+          className={clsx('lumen-library-search relative flex items-center gap-2.5', searchBarCls)}
         >
           <Search className="w-4 h-4 shrink-0" />
           <input
@@ -159,9 +162,25 @@ const Apps = memo(() => {
             className="flex-1 bg-transparent outline-none text-sm"
           />
         </div>
+        <label className="lumen-library-sort">
+          <span>Sort by</span>
+          <select
+            aria-label="Sort apps"
+            value={sort}
+            onChange={(event) => {
+              setSort(event.target.value);
+              setPage(1);
+            }}
+          >
+            {SORT_OPTIONS.map(({ value, label }) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+          <ChevronDown size={15} aria-hidden="true" />
+        </label>
       </div>
 
-      <div className="flex flex-wrap justify-center pb-2">
+      <div className="lumen-app-grid flex flex-wrap justify-center pb-2">
         {filtered.paged.map((app) => (
           <AppCard
             key={app.appName}
@@ -169,11 +188,18 @@ const Apps = memo(() => {
             onClick={navApp}
             fallbackMap={fallback}
             onImgError={handleImgError}
-            itemTheme={{ ...theme, current: options.theme || 'default' }}
+            itemTheme={{ ...theme, current: options.theme || 'dark' }}
             itemStyles={styles}
           />
         ))}
       </div>
+
+      {filtered.filteredApps.length === 0 && (
+        <div className="lumen-library-empty">
+          <p>No apps match “{q}”.</p>
+          <span>Try a shorter search.</span>
+        </div>
+      )}
 
       {filtered.filteredApps.length > perPage && (
         <div className="flex flex-col items-center pb-7">
@@ -201,9 +227,9 @@ const AppLayout = () => {
   );
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden">
+    <div className="lumen-page-frame flex h-screen overflow-hidden">
       <Nav />
-      <div className={clsx('flex-1 overflow-y-auto', scrollCls)}>
+      <div className={clsx('lumen-page-content flex-1 overflow-y-auto', scrollCls)}>
         <Apps />
       </div>
     </div>

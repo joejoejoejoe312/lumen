@@ -1,7 +1,6 @@
 import clsx from 'clsx';
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { createElement, useState, useMemo, useEffect } from 'react';
 import Nav from '../layouts/Nav';
-import theme from '../styles/theming.module.css';
 import { Search, HatGlasses, Palette, Globe, Wrench } from 'lucide-react';
 import { useOptions } from '/src/utils/optionsContext';
 import RenderSetting from '../components/Settings';
@@ -11,12 +10,14 @@ const baseConfigs = [
   {
     name: 'Privacy',
     icon: HatGlasses,
+    description: 'Tab title and panic shortcut.',
     keywords: ['title', 'cloak', 'cloaking', 'tab cloak', 'about', 'about:blank', 'blank'],
     key: 'privacyConfig',
   },
   {
     name: 'Customize',
     icon: Palette,
+    description: 'Theme, background, and layout.',
     keywords: [
       'theme',
       'color',
@@ -42,12 +43,14 @@ const baseConfigs = [
   {
     name: 'Browsing',
     icon: Globe,
+    description: 'Search engine and tabs.',
     keywords: ['tabs', 'tab', 'type', 'search engine',],
     key: 'browsingConfig',
   },
   {
     name: 'Advanced',
     icon: Wrench,
+    description: 'Cache, proxy, and diagnostics.',
     keywords: [
       'wisp',
       'type',
@@ -105,7 +108,7 @@ const Settings = () => {
             ({ name, keywords, items }) =>
               name.toLowerCase().includes(fq) ||
               keywords.some((kw) => kw.toLowerCase().includes(fq)) ||
-              items.some((i) => i.name.toLowerCase().includes(fq)),
+              items.some((item) => `${item.name} ${item.desc}`.toLowerCase().includes(fq)),
           ),
     [settings, fq],
   );
@@ -113,95 +116,76 @@ const Settings = () => {
   const matchCount = useMemo(
     () =>
       settings.reduce(
-        (c, s) => c + s.items.filter((i) => i.name.toLowerCase().includes(fq)).length,
+        (count, section) =>
+          count +
+          section.items.filter((item) =>
+            `${item.name} ${item.desc}`.toLowerCase().includes(fq),
+          ).length,
         0,
       ),
     [settings, fq],
   );
-
-  const showKeywordTip =
-    !!fq &&
-    filtered.length > 0 &&
-    !filtered.some((s) => s.name.toLowerCase().includes(fq)) &&
-    filtered.some((s) => s.keywords.some((kw) => kw.toLowerCase().includes(fq)));
+  const activeSection = fq
+    ? filtered.find(({ name }) => name === content) || filtered[0]
+    : settings.find(({ name }) => name === content);
 
   return (
-    <div className="flex flex-col h-screen">
-      <div className="shrink-0">
-        <Nav />
-      </div>
-
-      <div className="flex flex-1 overflow-hidden">
-        <div
-          className={clsx(
-            theme['settings-panelColor'],
-            theme[`theme-${options.theme || 'default'}`],
-            'w-60 shrink-0 overflow-y-auto p-2 pt-3',
-          )}
-        >
-          <div
-            className="flex items-center max-w-52 h-7 rounded-lg mx-auto px-2"
-            style={{ backgroundColor: options.settingsSearchBar || '#3c475a' }}
+    <div className="lumen-settings-page flex h-screen overflow-hidden">
+      <Nav />
+      <div className="lumen-settings-workspace">
+        <header className="lumen-settings-header">
+          <h1>Settings</h1>
+          <label
+            className="lumen-setting-filter"
+            style={{ '--settings-search-bg': options.settingsSearchBar || '#141916' }}
           >
-            <Search className="w-4 mr-1.5" />
+            <Search size={17} aria-hidden="true" />
             <input
-              type="text"
-              placeholder="Filter settings"
-              className="bg-transparent outline-hidden w-full text-sm"
+              type="search"
+              placeholder="Find a setting"
+              aria-label="Find a setting"
               value={q}
-              onChange={(e) => setQ(e.target.value)}
+              onChange={(event) => setQ(event.target.value)}
             />
-          </div>
+            {fq && <span>{matchCount} found</span>}
+          </label>
+        </header>
 
-          {showKeywordTip && (
-            <div className="mt-2 text-xs text-gray-400 text-center px-2">
-              May contain what you're looking for
-            </div>
-          )}
-          {fq && matchCount > 1 && (
-            <div className="mt-2 text-xs text-gray-400 text-center px-2">
-              Found {matchCount} matching settings
-            </div>
-          )}
-
-          <div className="flex flex-col gap-3 mt-5">
-            {filtered.map(({ name, icon: Icon, items }) => {
-              const matched = fq ? items.filter((i) => i.name.toLowerCase().includes(fq)) : [];
+        <div className="lumen-settings-layout">
+          <nav className="lumen-settings-sidebar" aria-label="Settings sections">
+            {filtered.map(({ name, icon, description }) => {
+              const active = activeSection?.name === name;
               return (
-                <div
+                <button
+                  type="button"
                   key={name}
-                  className={clsx(
-                    'w-full flex flex-col rounded-xl duration-75 cursor-pointer px-5 py-2',
-                    content !== name && 'bg-transparent hover:bg-[#ffffff23]',
-                  )}
-                  style={{
-                    backgroundColor:
-                      content === name
-                        ? options.settingsPanelItemBackgroundColor || '#405a77'
-                        : undefined,
-                  }}
-                  onClick={() => setContent((prev) => (prev === name ? '' : name))}
+                  className={clsx('lumen-settings-section', active && 'is-active')}
+                  onClick={() => setContent(name)}
+                  aria-current={active ? 'page' : undefined}
                 >
-                  <div className="flex items-center h-6">
-                    <Icon className="w-5" />
-                    <p className="mx-4">{name}</p>
-                  </div>
-                  {matched.length > 0 && (
-                    <p className="ml-9 text-xs text-gray-400 truncate">
-                      {matched.map((i) => i.name).join(', ')}
-                    </p>
-                  )}
-                </div>
+                  {createElement(icon, { size: 18, 'aria-hidden': true })}
+                  <span>
+                    <strong>{name}</strong>
+                    <small>{description}</small>
+                  </span>
+                </button>
               );
             })}
-          </div>
-        </div>
+          </nav>
 
-        {loaded ? (
-          <RenderSetting setting={content} />
-        ) : (
-          <div className="flex-1 flex items-center justify-center text-sm">Loading...</div>
-        )}
+          <main className="lumen-settings-main">
+            {loaded && activeSection ? (
+              <RenderSetting setting={activeSection.name} query={fq} />
+            ) : loaded ? (
+              <div className="lumen-settings-empty">
+                <h2>No settings found</h2>
+                <p>Try a different search term.</p>
+              </div>
+            ) : (
+              <div className="lumen-settings-loading">Loading settings…</div>
+            )}
+          </main>
+        </div>
       </div>
     </div>
   );

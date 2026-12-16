@@ -1,4 +1,3 @@
-import pkg from '../../package.json';
 
 export const themeConfig = [
   {
@@ -6,30 +5,30 @@ export const themeConfig = [
     value: {
       theme: 'default',
       type: 'dark',
-      settingsContainerColor: '#18283e',
-      navItemActive: '#c1d4f1',
-      settingsSearchBar: '#3c475a',
-      settingsPanelItemBackgroundColor: '#405a77',
-      settingsDropdownColor: '#162337',
-      siteTextColor: '#a0b0c8',
-      bgDesignColor: '66, 69, 73',
+      settingsContainerColor: '#0f1411',
+      navItemActive: '#b5ebcd',
+      settingsSearchBar: '#141916',
+      settingsPanelItemBackgroundColor: '#1a2a22',
+      settingsDropdownColor: '#111613',
+      siteTextColor: '#edf1ec',
+      bgDesignColor: '181, 235, 205',
       glowWrapperColor: '255, 255, 255',
       switchColor: '#ffffff1a',
-      switchEnabledColor: '#4c6c91',
-      bgColor: '#111827',
-      quickModalBgColor: '#252f3e',
-      paginationTextColor: '#9baec8',
+      switchEnabledColor: '#427f5f',
+      bgColor: '#080b0a',
+      quickModalBgColor: '#141916',
+      paginationTextColor: '#a0aca4',
       paginationBorderColor: '#ffffff1c',
-      paginationBgColor: '#141d2b',
-      paginationSelectedColor: '#75b3e8',
+      paginationBgColor: '#111613',
+      paginationSelectedColor: '#b5ebcd',
       themeName: 'defaultTheme',
       /* loader */
-      tabColor: "#111e2fb0",
-      tabOutline: "#344646",
-      barColor: "#09121e",
-      tabBarColor: "#070e15",
-      omninputColor: "#06080d8f",
-      menuColor: "#1a252f"
+      tabColor: "#111613",
+      tabOutline: "#2c3932",
+      barColor: "#080b0a",
+      tabBarColor: "#111613",
+      omninputColor: "#1116138f",
+      menuColor: "#151b17"
     },
   },
   {
@@ -257,7 +256,7 @@ export const meta = [
   {
     option: 'Default',
     value: {
-      tabName: `v5-${__ENVIRONMENT__}-${pkg.version}`,
+      tabName: 'Lumen',
       tabIcon: './icon.svg',
     },
   },
@@ -575,7 +574,7 @@ export const designConfig = [
     option: 'Dots',
     value: {
       bgDesign: 'dots',
-      getCSS: (color) => `radial-gradient(circle, rgba(${color},0.112) 3px, transparent 1px)`,
+      getCSS: (color) => `radial-gradient(circle, rgba(${color},0.045) 2px, transparent 1px)`,
     },
   },
   {
@@ -585,10 +584,10 @@ export const designConfig = [
       getCSS: (color) => `
         repeating-linear-gradient(
           45deg,
-          rgba(${color},0.15),
-          rgba(${color},0.15) 2px,
-          transparent 2px,
-          transparent 8px
+          rgba(${color},0.055),
+          rgba(${color},0.055) 1px,
+          transparent 1px,
+          transparent 10px
         )`,
     },
   },
@@ -597,8 +596,66 @@ export const designConfig = [
     value: {
       bgDesign: 'grid',
       getCSS: (color) => `
-        linear-gradient(to right, rgba(${color},0.2) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(${color},0.2) 1px, transparent 1px)
+        linear-gradient(to right, rgba(${color},0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(${color},0.055) 1px, transparent 1px)
+      `,
+    },
+  },
+  {
+    option: 'Checkerboard',
+    value: {
+      bgDesign: 'checkerboard',
+      getCSS: (color) => `
+        conic-gradient(
+          rgba(${color},0.045) 25%,
+          transparent 0 50%,
+          rgba(${color},0.045) 0 75%,
+          transparent 0
+        )
+      `,
+    },
+  },
+  {
+    option: 'Horizontal Lines',
+    value: {
+      bgDesign: 'horizontalLines',
+      getCSS: (color) => `
+        repeating-linear-gradient(
+          to bottom,
+          rgba(${color},0.055),
+          rgba(${color},0.055) 1px,
+          transparent 1px,
+          transparent 8px
+        )
+      `,
+    },
+  },
+  {
+    option: 'Vertical Lines',
+    value: {
+      bgDesign: 'verticalLines',
+      getCSS: (color) => `
+        repeating-linear-gradient(
+          to right,
+          rgba(${color},0.055),
+          rgba(${color},0.055) 1px,
+          transparent 1px,
+          transparent 8px
+        )
+      `,
+    },
+  },
+  {
+    option: 'Rings',
+    value: {
+      bgDesign: 'rings',
+      getCSS: (color) => `
+        radial-gradient(
+          circle,
+          transparent 0 6px,
+          rgba(${color},0.055) 6.5px 7.5px,
+          transparent 8px
+        )
       `,
     },
   },

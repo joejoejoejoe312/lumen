@@ -1,46 +1,31 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
-import { useOptions } from '../utils/optionsContext';
-
-const calc = (hex, alpha = 0.5) => {
-  const [r, g, b] = hex.match(/\w\w/g).map((x) => parseInt(x, 16));
-  return `rgba(${r},${g},${b},${alpha})`;
-};
+import Nav from '../layouts/Nav';
 
 const NotFound = () => {
   const loc = useLocation();
   const nav = useNavigate();
-  const { options } = useOptions();
-  const mainText = options.siteTextColor ?? '#a0b0c8';
-
-  const colorConfig = {
-    text: mainText,
-    textMuted: calc(mainText, 0.5),
-  };
+  const showError = loc.pathname.includes('ham/') || loc.pathname.includes('portal/k12/');
 
   useEffect(() => {
-    if (loc.pathname.includes('ham/') || loc.pathname.includes('portal/k12/')) {
-      return;
-    }
+    if (showError) return;
     nav('/');
-  }, [loc, nav]);
+  }, [showError, nav]);
 
-  if (loc.pathname.includes('ham/') || loc.pathname.includes('portal/k12/')) {
+  if (showError) {
     return (
-      <div
-        className="min-h-screen flex flex-col items-center justify-center p-6"
-        style={{ fontFamily: 'SFProText, system-ui, sans-serif' }}
-      >
-        <h1 className="text-2xl font-medium mb-2" style={{ color: colorConfig.text }}>
-          Whoops, something broke!
-        </h1>
-        <p
-          onClick={() => location.reload()}
-          className="cursor-pointer underline"
-          style={{ color: colorConfig.textMuted }}
-        >
-          Please refresh here
-        </p>
+      <div className="lumen-page-frame">
+        <Nav />
+        <main className="lumen-page-content lumen-error-page">
+          <div className="lumen-error-card">
+            <h1>This page didn’t load.</h1>
+            <p>Try refreshing, or return to the start page.</p>
+            <div className="lumen-error-actions">
+              <button type="button" onClick={() => location.reload()}>Refresh</button>
+              <button type="button" onClick={() => nav('/')}>Go home</button>
+            </div>
+          </div>
+        </main>
       </div>
     );
   }

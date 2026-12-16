@@ -20,23 +20,29 @@
 }
 
 .theme-default {
-  --nav-bg: #0a141bb7;
-  --nav-border: #17253ac5;
-  --search-border: #1f324e;
-  --search-bg: #141d2b;
-  --search-ph: #9baec8;
-  --search-color: #ecf6ff;
-  --settings-panel: #141d2b;
-  --settings-border: #233046;
-  --apps-bg: #141d2b;
-  --apps-border: #1f324e;
-  --apps-text: #ecf6ff;
-  --apps-ph: #9baec8;
-  --item-bg: #141d2b;
-  --item-border: #1f324e;
+  --lumen-muted: #a0aca4;
+  --lumen-line: #25312b;
+  --lumen-theme-surface: #111613;
+  --nav-bg: #0d110f;
+  --nav-border: #202a24;
+  --search-border: #29362f;
+  --search-bg: #111613;
+  --search-ph: #a0aca4;
+  --search-color: #edf1ec;
+  --settings-panel: #0f1411;
+  --settings-border: #25312b;
+  --apps-bg: #111613;
+  --apps-border: #29362f;
+  --apps-text: #edf1ec;
+  --apps-ph: #a0aca4;
+  --item-bg: #121815;
+  --item-border: #25312b;
 }
 
 .theme-mocha {
+  --lumen-muted: #b8abab;
+  --lumen-line: #362f2f;
+  --lumen-theme-surface: #241e1e;
   --nav-bg: #141313b7;
   --nav-border: #2b2222c5;
   --search-border: #362f2f;
@@ -54,6 +60,9 @@
 }
 
 .theme-pink {
+  --lumen-muted: #d8c4cd;
+  --lumen-line: #2a2528;
+  --lumen-theme-surface: #161214;
   --nav-bg: #110d0fcc;
   --nav-border: #241920;
   --search-border: #2f2529;
@@ -71,23 +80,29 @@
 }
 
 .theme-dark {
-  --nav-bg: #0e0e10cc;
-  --nav-border: #22232a;
-  --search-border: #2a2a2f;
-  --search-bg: #151517;
-  --search-ph: #9ca3af;
-  --search-color: #ecf6ff;
-  --settings-panel: #121214;
-  --settings-border: #27272a;
-  --apps-bg: #151519;
-  --apps-border: #2a2a2f;
-  --apps-text: #f8fafc;
-  --apps-ph: #9ca3af;
-  --item-bg: #151519;
-  --item-border: #2a2a2f;
+  --lumen-muted: #a1a1aa;
+  --lumen-line: #27272f;
+  --lumen-theme-surface: #111116;
+  --nav-bg: #0d0d11ed;
+  --nav-border: #24242d;
+  --search-border: #2c2c37;
+  --search-bg: #15151b;
+  --search-ph: #a1a1aa;
+  --search-color: #f4f4f5;
+  --settings-panel: #111116;
+  --settings-border: #27272f;
+  --apps-bg: #15151b;
+  --apps-border: #2c2c37;
+  --apps-text: #f4f4f5;
+  --apps-ph: #a1a1aa;
+  --item-bg: #19191f;
+  --item-border: #2c2c37;
 }
 
 .theme-light {
+  --lumen-muted: #4b5563;
+  --lumen-line: #e5e7eb;
+  --lumen-theme-surface: #f8fafc;
   --nav-bg: #ffffffcc;
   --nav-border: #e5e7eb;
   --search-border: #d1d5db;
@@ -105,6 +120,9 @@
 }
 
 .theme-forest {
+  --lumen-muted: #a9cbb6;
+  --lumen-line: #2a4937;
+  --lumen-theme-surface: #14221a;
   --nav-bg: #0f1a13b7;
   --nav-border: #1e2e24c5;
   --search-border: #2a4937;
@@ -122,6 +140,9 @@
 }
 
 .theme-stellar {
+  --lumen-muted: #acb0d1;
+  --lumen-line: #2d2f44;
+  --lumen-theme-surface: #171927;
   --nav-bg: #02030ecc;
   --nav-border: #2f3350;
   --search-border: #232538;
@@ -139,6 +160,9 @@
 }
 
 .theme-paper {
+  --lumen-muted: #4b5563;
+  --lumen-line: #e6dec7;
+  --lumen-theme-surface: #fffaf2;
   --nav-bg: #fff9ece6;
   --nav-border: #e8e2cf;
   --search-border: #e6dec7;
@@ -202,5 +226,5 @@
 .appItemColor {
   background-color: var(--item-bg);
   border: 1px solid var(--item-border);
-  box-shadow: 0px 4px 20px -9px rgba(0, 0, 0, 0.25);
+  box-shadow: none;
 }

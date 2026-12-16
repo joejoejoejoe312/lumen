@@ -55,9 +55,9 @@ const Loader = ({ theme, app }) => {
   return (
     <div
       className={clsx(
-        'flex flex-col h-[calc(100vh-38px)] w-full rounded-xl',
+        'lumen-player-panel flex flex-col h-[calc(100vh-38px)] w-full rounded-xl',
         theming.appItemColor,
-        theming[`theme-${theme || 'default'}`],
+        theming[`theme-${theme || 'dark'}`],
       )}
     >
       <div className="p-2 pl-1 border-b flex gap-2 items-center">

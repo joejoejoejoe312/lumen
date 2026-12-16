@@ -9,7 +9,7 @@ const TabBar = () => {
   const { options } = useOptions();
 
   return (
-    <div className={clsx("h-10 items-center overflow-hidden gap-1 px-1", showTabs && showUI ? 'flex' : 'hidden')} style={{ backgroundColor: options.tabBarColor || "#070e15" }}>
+    <div className={clsx("lumen-proxy-tabs h-10 items-center overflow-hidden gap-1 px-1", showTabs && showUI ? 'flex' : 'hidden')} style={{ backgroundColor: options.tabBarColor || "#070e15" }}>
       {tabs.map(({ title, id, active, isLoading, url }) => {
         const showGlobe = url === 'tabs://new' || !isLoading;
         return (
@@ -17,6 +17,8 @@ const TabBar = () => {
             className={clsx(
               'flex flex-1 flex-shrink px-2 h-[calc(100%-7px)] min-w-[60px] max-w-[200px]',
               'items-center border rounded-md duration-150',
+              'lumen-proxy-tab',
+              active && 'is-active',
             )}
             onClick={() => setActive(id)}
             key={id}

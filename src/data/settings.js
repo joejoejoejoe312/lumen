@@ -115,7 +115,7 @@ export const customizeConfig = ({ options, updateOption }) => ({
     name: 'Site Theme',
     desc: 'Customize the appearance of the website by selecting a theme.',
     config: themeConfig,
-    value: find(themeConfig, (c) => c.value?.themeName === options.themeName, 0),
+    value: find(themeConfig, (c) => c.value?.themeName === options.themeName, 3),
     type: 'select',
     action: (a) => updateOption(a),
   },
@@ -151,13 +151,6 @@ export const customizeConfig = ({ options, updateOption }) => ({
     action: (b) => setTimeout(() => updateOption({ showTb: b }), 100),
   },
   6: {
-    name: 'Donation button',
-    desc: 'Toggle whether you want the "Support us" button to show.',
-    value: options.donationBtn ?? true,
-    type: 'switch',
-    action: (b) => setTimeout(() => updateOption({ donationBtn: b }), 100),
-  },
-  7: {
     name: 'Compact App Header',
     desc: 'Shrink the app/game header to a single line.',
     value: options.shrinkHeader ?? false,
@@ -205,18 +198,6 @@ export const advancedConfig = ({ options, updateOption }) => ({
     type: 'input',
     action: (b) => updateOption({ wServer: b || null }),
   },
-  ...(POPUNDER_ENABLED === 'true'
-    ? {
-        3: {
-          name: 'Disable Ads',
-          desc: 'Enter a key to disable all ads. Given to Premium Supporters & Beta Testers.',
-          value: options.adKeyInput || options.adKey || '',
-          type: 'input',
-          inputValidation: 'adKey',
-          action: (b) => updateOption({ adKeyInput: b?.trim() || null }),
-        },
-      }
-    : {}),
   4: {
     name: 'Export Settings',
     desc: 'Download your current settings as a JSON file.',

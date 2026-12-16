@@ -21,12 +21,12 @@ const UpdateDialog = () => {
     <Dialog open={open} onClose={() => setOpen(false)} className="fixed inset-0 bg-black/40 z-50">
       <div className="flex justify-center items-center h-full">
         <DialogPanel
-          className="w-[29rem] p-6 rounded-lg shadow-2xl flex flex-col gap-4"
+          className="lumen-dialog-panel w-[calc(100vw-2rem)] max-w-[29rem] max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 rounded-lg shadow-2xl flex flex-col gap-4"
           style={{ backgroundColor: options.quickModalBgColor || '#252f3e' }}
         >
           <DialogTitle className="text-[1.05rem] mb-1">Important Reminder</DialogTitle>
           <p className="text-sm" style={{ color: options.siteTextColor || '#a0b0c8' }}>
-            DogeUB has just been updated! Please ensure you are up-to-date by clearing your cache in
+            Lumen has just been updated! Please ensure you are up-to-date by clearing your cache in
             Settings {`>`} Advanced.
           </p>
           <div className="flex justify-end mt-4">

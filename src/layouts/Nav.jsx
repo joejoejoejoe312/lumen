@@ -1,18 +1,19 @@
 import { useNavigate } from 'react-router-dom';
 import NavItem from '../components/NavItem';
-import { LayoutGrid, Gamepad2, Cog } from 'lucide-react';
+import { House, LayoutGrid, Gamepad2, Cog, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useOptions } from '/src/utils/optionsContext';
-import pkg from '../../package.json';
 import nav from '../styles/nav.module.css';
 import theme from '../styles/theming.module.css';
 import clsx from 'clsx';
 import Logo from '../components/Logo';
-import { memo, useMemo, useCallback } from 'react';
+import pkg from '../../package.json';
+import { memo, useCallback, useMemo } from 'react';
 
 const version = pkg.version;
 const itemSize = 16;
 
 const navItems = [
+  { name: 'Home', id: 'btn-home', type: House, route: '/' },
   { name: 'Apps', id: 'btn-a', type: LayoutGrid, route: '/materials' },
   { name: 'Games', id: 'btn-g', type: Gamepad2, route: '/docs' },
   { name: 'Settings', id: 'btn-s', type: Cog, route: '/settings' },
@@ -20,19 +21,9 @@ const navItems = [
 
 const Nav = memo(() => {
   const navigate = useNavigate();
-  const { options } = useOptions();
-
+  const { options, updateOption } = useOptions();
   const scale = Number(options.navScale || 1);
-  const dimensions = useMemo(
-    () => ({
-      navHeight: Math.round(69 * scale),
-      logoWidth: Math.round(122 * scale),
-      logoHeight: Math.round(41 * scale),
-      versionFont: Math.round(9 * scale),
-      versionMargin: Math.round(-10 * scale),
-    }),
-    [scale],
-  );
+  const collapsed = Boolean(options.sidebarCollapsed);
 
   const handleLogoClick = useCallback(() => navigate('/'), [navigate]);
 
@@ -47,31 +38,33 @@ const Nav = memo(() => {
   );
 
   return (
-    <div
+    <aside
       className={clsx(
         nav.nav,
         theme['nav-backgroundColor'],
-        theme[`theme-${options.theme || 'default'}`],
-        ' w-full shadow-x1/20 flex items-center pl-6 pr-5 gap-5 z-50',
+        theme[`theme-${options.theme || 'dark'}`],
+        'lumen-nav z-50',
+        collapsed && 'is-collapsed',
       )}
-      style={{ height: `${dimensions.navHeight}px` }}
     >
-      <Logo width={dimensions.logoWidth} height={dimensions.logoHeight} action={handleLogoClick} />
-      <div
-        className="border rounded-full text-center"
-        style={{
-          fontSize: `${dimensions.versionFont}px`,
-          marginLeft: `${dimensions.versionMargin}px`,
-          paddingLeft: '0.3rem',
-          paddingRight: '0.3rem',
-        }}
-      >
-        {'v' + version}
+      <div className="lumen-nav-brand">
+        <Logo action={handleLogoClick} scale={scale} />
+        <span className="lumen-version">v{version}</span>
+        <button
+          type="button"
+          className="lumen-nav-toggle"
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!collapsed}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          onClick={() => updateOption({ sidebarCollapsed: !collapsed })}
+        >
+          {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+        </button>
       </div>
-      <div className="flex items-center gap-5 ml-auto" style={{ height: 'calc(100% - 0.5rem)' }}>
+      <nav className="lumen-nav-links" aria-label="Main navigation" style={{ '--nav-scale': scale }}>
         <NavItem items={items} />
-      </div>
-    </div>
+      </nav>
+    </aside>
   );
 });
 

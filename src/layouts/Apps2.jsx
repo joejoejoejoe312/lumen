@@ -1,6 +1,6 @@
 import Nav from '../layouts/Nav';
-import { useState, useMemo, useEffect, useCallback, memo, useRef } from 'react';
-import { Search, LayoutGrid, ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { useState, useMemo, useEffect, useCallback, memo } from 'react';
+import { Search, LayoutGrid, Play, Download, ArrowUpRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useOptions } from '/src/utils/optionsContext';
 import Pagination from '../components/Pagination';
@@ -8,22 +8,18 @@ import styles from '../styles/apps.module.css';
 import theme from '../styles/theming.module.css';
 import clsx from 'clsx';
 
-const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemStyles }) => {
+const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme }) => {
   const [loaded, setLoaded] = useState(false);
-  
+
   return (
-    <div
-      key={app.appName}
-      className={clsx(
-        'flex-shrink-0',
-        itemStyles.app,
-        itemTheme.appItemColor,
-        itemTheme[`theme-${itemTheme.current || 'default'}`],
-        app.disabled ? 'disabled cursor-not-allowed' : 'cursor-pointer',
-      )}
-      onClick={!app.disabled ? () => onClick(app) : undefined}
+    <button
+      type="button"
+      className={clsx('lumen-game-card', itemTheme.appItemColor, itemTheme[`theme-${itemTheme.current || 'default'}`])}
+      disabled={app.disabled}
+      onClick={() => onClick(app)}
+      aria-label={`Play ${app.appName}`}
     >
-      <div className="w-20 h-20 rounded-[12px] mb-4 overflow-hidden relative">
+      <span className="lumen-game-art relative">
         {!loaded && !fallbackMap[app.appName] && (
           <div className="absolute inset-0 bg-gray-700 animate-pulse" />
         )}
@@ -32,6 +28,7 @@ const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemSt
         ) : (
           <img
             src={app.icon}
+            alt=""
             draggable="false"
             loading="lazy"
             className="w-full h-full object-cover"
@@ -39,75 +36,15 @@ const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemSt
             onError={() => onImgError(app.appName)}
           />
         )}
-      </div>
-      <p className="text-m font-semibold mb-3 flex-grow line-clamp-2">{app.appName.split('').join('\u200B')}</p>
-      <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ffffff15] hover:bg-[#ffffff25] transition-colors text-sm font-medium mt-auto self-start">
-        <Play size={16} fill="currentColor" />
-        Play
-      </button>
-    </div>
-  );
-});
-
-const CategoryRow = memo(({ category, games, onClick, onViewMore, fallback, onImgError, theme, styles }) => {
-  const ref = useRef(null);
-
-  const scroll = (dir) => {
-    if (ref.current) {
-      ref.current.scrollBy({
-        left: dir === 'left' ? -400 : 400,
-        behavior: 'smooth'
-      });
-    }
-  };
-
-  return (
-    <div className="mb-3 max-w-7xl mx-auto px-9">
-      <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-3">
-          <h2 className="text-2xl font-bold">{category}</h2>
-          <button
-            onClick={() => onViewMore(category)}
-            className="text-xs px-3 py-1 rounded-full bg-[#ffffff10] hover:bg-[#ffffff18] transition-colors"
-          >
-            View more
-          </button>
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => scroll('left')}
-            className="p-2 rounded-full bg-[#ffffff10] hover:bg-[#ffffff18] transition-colors"
-            aria-label="Scroll left"
-          >
-            <ChevronLeft size={20} />
-          </button>
-          <button
-            onClick={() => scroll('right')}
-            className="p-2 rounded-full bg-[#ffffff10] hover:bg-[#ffffff18] transition-colors"
-            aria-label="Scroll right"
-          >
-            <ChevronRight size={20} />
-          </button>
-        </div>
-      </div>
-      <div
-        ref={ref}
-        className="flex gap-1 overflow-x-auto pb-2 -ml-3 scrollbar-hide"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-      >
-        {games.map((game) => (
-          <AppCard
-            key={game.appName}
-            app={game}
-            onClick={onClick}
-            fallbackMap={fallback}
-            onImgError={onImgError}
-            itemTheme={theme}
-            itemStyles={styles}
-          />
-        ))}
-      </div>
-    </div>
+      </span>
+      <span className="lumen-game-copy">
+        <span className="lumen-game-name">{app.appName}</span>
+      </span>
+      <span className="lumen-game-launch" aria-hidden="true">
+        <Play size={14} fill="currentColor" />
+        <ArrowUpRight size={15} />
+      </span>
+    </button>
   );
 });
 
@@ -126,7 +63,6 @@ const Games = memo(() => {
 
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
-  const [category, setCategory] = useState(null);
   const [fallback, setFallback] = useState({});
   const [dlCount, setDlCount] = useState(0);
   const [showDl, setShowDl] = useState(false);
@@ -144,28 +80,30 @@ const Games = memo(() => {
 
   const perPage = options.itemsPerPage || 20;
 
-  const all = useMemo(() => {
-    const games = [];
-    Object.values(data).forEach((cats) => {
-      games.push(...cats);
-    });
-    return games;
-  }, [data]);
+  const all = useMemo(
+    () => Object.entries(data)
+      .flatMap(([gameCategory, games]) =>
+        games.map((game) => ({ ...game, category: gameCategory })),
+      )
+      .sort((a, b) =>
+        a.appName.localeCompare(b.appName, undefined, { sensitivity: 'base' }) ||
+        a.category.localeCompare(b.category, undefined, { sensitivity: 'base' }),
+      ),
+    [data],
+  );
 
   const filtered = useMemo(() => {
     let toFilter = all;
-    
+
     if (showDl) {
-      const dlNames = new Set(dlGames.map(g => g.name));
-      toFilter = all.filter(game => {
+      const dlNames = new Set(dlGames.map((game) => game.name));
+      toFilter = all.filter((game) => {
         const firstUrl = Array.isArray(game.url) ? game.url[0] : game.url;
         const gmName = firstUrl?.split('/').pop()?.replace('.zip', '');
         return gmName && dlNames.has(gmName);
       });
-    } else if (category) {
-      toFilter = data[category] || [];
     }
-    
+
     if (q) {
       const fq = q.toLowerCase().trim().replace(/\s/g, '');
       toFilter = toFilter.filter((game) => {
@@ -173,11 +111,11 @@ const Games = memo(() => {
         return gameName.includes(fq);
       });
     }
-    
+
     const total = Math.ceil(toFilter.length / perPage);
     const paged = toFilter.slice((page - 1) * perPage, page * perPage);
     return { filteredGames: toFilter, paged, totalPages: total };
-  }, [all, data, category, showDl, dlGames, q, page, perPage]);
+  }, [all, showDl, dlGames, q, page, perPage]);
 
   useEffect(() => {
     if (page > filtered.totalPages && filtered.totalPages > 0) setPage(1);
@@ -193,26 +131,11 @@ const Games = memo(() => {
 
   const handleSearch = useCallback((e) => {
     setQ(e.target.value);
-    setCategory(null);
-    setPage(1);
-  }, []);
-
-  const handleViewMore = useCallback((cat) => {
-    setCategory(cat);
-    setQ('');
-    setPage(1);
-  }, []);
-
-  const handleBack = useCallback(() => {
-    setCategory(null);
-    setShowDl(false);
-    setQ('');
     setPage(1);
   }, []);
 
   const handleViewDl = useCallback(() => {
-    setShowDl(true);
-    setCategory(null);
+    setShowDl((current) => !current);
     setQ('');
     setPage(1);
   }, []);
@@ -223,26 +146,26 @@ const Games = memo(() => {
   );
 
   const searchCls = useMemo(
-    () => clsx(theme.appsSearchColor, theme[`theme-${options.theme || 'default'}`]),
+    () => clsx(theme.appsSearchColor, theme[`theme-${options.theme || 'dark'}`]),
     [options.theme],
   );
 
   const placeholder = useMemo(() => `Search ${all.length} games`, [all.length]);
+  const pageTitle = showDl ? 'Downloaded games' : 'Games';
 
   return (
-    <div className={`${styles.appContainer} w-full mx-auto`}>
-      <div className="w-full px-4 py-4 flex justify-center mt-3 relative">
-        {(category || showDl) && (
-          <button
-            onClick={handleBack}
-            className="absolute cursor-pointer left-10 text-sm hover:opacity-80 transition-opacity whitespace-nowrap"
-          >
-            ← Back to all
-          </button>
-        )}
+    <div className={`${styles.appContainer} lumen-library-page lumen-games-page mx-auto`}>
+      <header className="lumen-library-heading">
+        <div className="lumen-library-title">
+          <h1>{pageTitle}</h1>
+          <p>{showDl ? `${dlGames.length} stored locally` : `${all.length} games, sorted A-Z`}</p>
+        </div>
+      </header>
+
+      <div className="lumen-games-toolbar">
         <div
           className={clsx(
-            'relative flex items-center gap-2.5 rounded-[10px] px-3 w-[600px] h-11',
+            'lumen-library-search relative flex items-center gap-2.5',
             searchCls,
           )}
         >
@@ -255,67 +178,60 @@ const Games = memo(() => {
             className="flex-1 bg-transparent outline-none text-sm"
           />
         </div>
+        {dlCount > 0 && (
+          <button
+            type="button"
+            className={clsx('lumen-download-games', showDl && 'is-active')}
+            onClick={handleViewDl}
+            aria-pressed={showDl}
+          >
+            {showDl ? <LayoutGrid size={15} /> : <Download size={15} />}
+            <span>{showDl ? 'All games' : 'Downloaded'}</span>
+            <span className="lumen-download-count">{dlCount}</span>
+          </button>
+        )}
       </div>
 
-      {showDl && (
-        <div className="text-center text-xs opacity-60 pb-2">
-          Local games not played for 3+ days are automatically removed
-        </div>
-      )}
-
-      {!category && !showDl && dlCount > 0 && (
-        <div className="w-full flex justify-center pb-1">
-          <button
-            onClick={handleViewDl}
-            className="cursor-pointer text-xs hover:opacity-80 transition-opacity whitespace-nowrap"
-          >
-            View Downloaded Games ({dlCount})
-          </button>
-        </div>
-      )}
-
-      {q || category || showDl ? (
-        <>
-          <div className="flex flex-wrap justify-center pb-2">
-            {filtered.paged.map((game) => (
-              <AppCard
-                key={game.appName}
-                app={game}
-                onClick={navApp}
-                fallbackMap={fallback}
-                onImgError={handleImgError}
-                itemTheme={{ ...theme, current: options.theme || 'default' }}
-                itemStyles={styles}
-              />
-            ))}
-          </div>
-
-          {filtered.filteredGames.length > perPage && (
-            <div className="flex flex-col items-center pb-7">
-              <Pagination
-                count={filtered.totalPages}
-                page={page}
-                onChange={(_, v) => setPage(v)}
-                options={options}
-              />
-            </div>
-          )}
-        </>
-      ) : (
-        <div className="space-y-2">
-          {Object.entries(data).map(([cat, games]) => (
-            <CategoryRow
-              key={cat}
-              category={cat}
-              games={games}
+      {filtered.paged.length > 0 ? (
+        <div className="lumen-game-grid">
+          {filtered.paged.map((game) => (
+            <AppCard
+              key={`${game.category}-${game.appName}`}
+              app={game}
               onClick={navApp}
-              onViewMore={handleViewMore}
-              fallback={fallback}
+              fallbackMap={fallback}
               onImgError={handleImgError}
-              theme={{ ...theme, current: options.theme || 'default' }}
-              styles={styles}
+              itemTheme={{ ...theme, current: options.theme || 'dark' }}
             />
           ))}
+        </div>
+      ) : (
+        <div className="lumen-library-empty">
+          <p>
+            {q
+              ? `No games match “${q}”.`
+              : showDl
+                ? 'No downloaded games found.'
+                : 'No games available.'}
+          </p>
+          <span>
+            {q
+              ? 'Try another search.'
+              : showDl
+                ? 'Browse all games to keep playing.'
+                : 'Try again later.'}
+          </span>
+        </div>
+      )}
+
+      {filtered.filteredGames.length > perPage && (
+        <div className="lumen-games-pagination">
+          <Pagination
+            count={filtered.totalPages}
+            page={page}
+            onChange={(_, value) => setPage(value)}
+            options={options}
+          />
         </div>
       )}
     </div>
@@ -334,9 +250,9 @@ const GamesLayout = () => {
   );
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden">
+    <div className="lumen-page-frame flex h-screen overflow-hidden">
       <Nav />
-      <div className={clsx('flex-1 overflow-y-auto', scrollCls)}>
+      <div className={clsx('lumen-page-content flex-1 overflow-y-auto', scrollCls)}>
         <Games />
       </div>
     </div>

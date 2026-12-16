@@ -18,7 +18,6 @@ const QuickLinks = ({ cls, nav = true, navigating }) => {
   const defaultLinks = [
     { link: 'https://google.com', icon: 'https://google.com/favicon.ico', name: 'Google' },
     { link: 'https://cineby.gd', icon: '/assets/img/fyhn.ico', name: 'Movies' },
-    { link: 'https://discord.com', icon: '/assets/img/dsci.ico', name: 'Discord' },
     { link: 'https://github.com', icon: '/assets/img/icogh.ico', name: 'GitHub' },
   ];
 
@@ -66,11 +65,9 @@ const QuickLinks = ({ cls, nav = true, navigating }) => {
   }, [quickLinks]);
 
   const linkItem = clsx(
-    'flex flex-col items-center justify-center relative group w-20 h-[5.5rem] rounded-md border-transparent cursor-pointer duration-200 ease-in-out',
-    options.type === 'dark' ? 'border hover:border-[#ffffff1c]' : 'border-2 hover:border-[#4f4f4f1c]',
-    'hover:backdrop-blur'
+    'lumen-link-card flex flex-col items-center justify-center relative group cursor-pointer'
   );
-  const linkLogo = 'w-[2.5rem] h-[2.5rem] flex items-center justify-center rounded-full bg-[#6d6d6d73]';
+  const linkLogo = 'lumen-link-icon flex items-center justify-center';
 
   return (
     <div className={clsx('flex flex-wrap justify-center gap-4', cls || 'w-full max-w-[40rem] mx-auto mt-[16rem]')}>
@@ -83,8 +80,8 @@ const QuickLinks = ({ cls, nav = true, navigating }) => {
               shiftHeld ? setQuickLinks(quickLinks.filter((_, j) => j !== i)) : setMenuOpen(menuOpen === i ? null : i);
             }}
             className={clsx(
-              'absolute -top-2 -right-2 duration-200 ease',
-              menuOpen === i ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+              'lumen-link-settings',
+              menuOpen === i ? 'is-open' : 'opacity-0 group-hover:opacity-100'
             )}
           >
             {shiftHeld ? <CircleX size="16" className="opacity-70 text-red-500" /> : <Bolt size="16" className="opacity-50" />}
@@ -134,7 +131,7 @@ const QuickLinks = ({ cls, nav = true, navigating }) => {
         <div className={linkLogo}>
           <Plus className="w-7 h-7" />
         </div>
-        <div className="mt-3 text-sm font-medium text-center">New</div>
+        <div className="mt-3 text-sm font-medium text-center">Add</div>
       </div>
 
       <LinkDialog state={dialog.add} set={(v) => setDialog({ ...dialog, add: v })} update={(form) => setQuickLinks([...quickLinks, form])} />

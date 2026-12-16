@@ -62,7 +62,7 @@ const Pagination = memo(({ count, page, onChange, options = {}, variant = 'outli
       <button
         onClick={onprevclic}
         disabled={page === 1}
-        className="p-2 rounded flex items-center justify-center transition-colors"
+        className="lumen-pagination-button p-2 rounded flex items-center justify-center transition-colors"
         style={{
           borderRadius,
           color: page === 1 ? '#6b7a8f' : textColor,
@@ -99,7 +99,7 @@ const Pagination = memo(({ count, page, onChange, options = {}, variant = 'outli
             ) : (
               <button
                 onClick={() => onChange(null, num)}
-                className="px-3 py-2 rounded transition-colors text-sm font-medium"
+                className={`lumen-pagination-button px-3 py-2 rounded transition-colors text-sm font-medium ${num === page ? 'is-active' : ''}`}
                 style={{
                   borderRadius,
                   color: num === page ? '#fff' : textColor,
@@ -132,7 +132,7 @@ const Pagination = memo(({ count, page, onChange, options = {}, variant = 'outli
       <button
         onClick={onnexclick}
         disabled={page === count}
-        className="p-2 rounded flex items-center justify-center transition-colors"
+        className="lumen-pagination-button p-2 rounded flex items-center justify-center transition-colors"
         style={{
           borderRadius,
           color: page === count ? '#6b7a8f' : textColor,
