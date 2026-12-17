@@ -25,19 +25,25 @@ Many of our tools, apps, entertainment, etc. is requested through our Discord co
 
 ### Development & Building
 
-dogeub can be easily deployed as a web application. Use the commands below to run it for production, or for developing.
+dogeub needs a persistent Node.js server for its proxy and WebSocket features. Deploy it to a Node web-service host (such as Render) or with Docker; a static-only host or serverless-only platform cannot run the complete app.
 
 > [!WARNING]
 > This project will **not work on Vercel**. dogeub runs a custom Node server while Vercel only supports serverless functions & does not allow persistent Node servers.
+
+Use Node.js 20.19+ or 22.12+.
 
 #### Production:
 ```bash
 git clone https://github.com/xorynix/dogeub.git
 cd dogeub
-npm i
+npm ci
 npm run build
-node server.js
+npm start
 ```
+
+On Render, create a **Web Service** from this repository. The included `render.yaml` uses `npm ci && npm run build` as the build command and `npm start` to launch the server. Keep the platform-provided `PORT` environment variable.
+
+The app list is fetched during the build when available; if the remote list cannot be reached, the build uses the checked-in `src/data/apps.json`. Set `APPS_JSON_URL` at build time to use another compatible JSON endpoint.
 
 #### Development:
 

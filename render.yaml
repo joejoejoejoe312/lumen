@@ -3,4 +3,5 @@
     name: educational-website
     env: node
     plan: free
-    startCommand: npm install && npm run build && node server.js
+    buildCommand: npm ci && npm run build
+    startCommand: npm start

@@ -1,5 +1,7 @@
 import { defineConfig, normalizePath } from 'vite';
 import { dirname, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react-swc';
 import vitePluginBundleObfuscator from 'vite-plugin-bundle-obfuscator';
@@ -20,13 +22,17 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 logging.set_level(logging.NONE);
 let bare;
 
-async function remoteApps(urls = ['https://ci.baylib.top/apps.json?t=' + Date.now()]) {
+async function remoteApps(urls = [process.env.APPS_JSON_URL || 'https://ci.baylib.top/apps.json']) {
   const list = Array.isArray(urls) ? urls : [urls];
-  let lastErr;
 
   for (const u of list) {
     try {
-      const res = await fetch(u, { cache: 'no-store' });
+      const url = new URL(u);
+      url.searchParams.set('t', Date.now().toString());
+      const res = await fetch(url, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(10000),
+      });
 
       if (!res.ok) {
         throw new Error(`apps.json ${res.status}`);
@@ -34,11 +40,12 @@ async function remoteApps(urls = ['https://ci.baylib.top/apps.json?t=' + Date.no
 
       return JSON.stringify(await res.json());
     } catch (e) {
-      lastErr = e;
+      console.warn(`[remote-apps-json] Could not load ${u}: ${e.message}`);
     }
   }
 
-  throw lastErr || new Error('apps.json unavailable');
+  console.warn('[remote-apps-json] Using the checked-in apps.json instead.');
+  return readFileSync(resolve(__dirname, 'src/data/apps.json'), 'utf8');
 }
 
 Object.assign(wisp.options, {
